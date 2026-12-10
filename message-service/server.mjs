@@ -2,12 +2,11 @@ import "dotenv/config";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";
 import { blockedSenders, setSenderBlocked } from "./blocklist.mjs";
+import { sendUndertaleDm } from "./discord-delivery.mjs";
 import "./bot.mjs";
 
 const port = Number(process.env.PORT || 8787);
 const origin = process.env.ALLOWED_ORIGIN;
-const botToken = process.env.DISCORD_BOT_TOKEN;
-const notifyUserId = process.env.DISCORD_NOTIFY_USER_ID;
 const ipHashSecret = process.env.IP_HASH_SECRET;
 const adminKey = process.env.ADMIN_KEY;
 const trustProxy = process.env.TRUST_PROXY === "true";
@@ -15,7 +14,7 @@ const rateLimit = new Map();
 const windowMs = 60 * 60 * 1000;
 const maxPerWindow = 3;
 
-for (const [name, value] of Object.entries({ origin, botToken, notifyUserId, ipHashSecret, adminKey })) {
+for (const [name, value] of Object.entries({ origin, ipHashSecret, adminKey })) {
   if (!value) throw new Error(`Missing required environment variable: ${name}`);
 }
 if (ipHashSecret.length < 32) throw new Error("IP_HASH_SECRET must contain at least 32 characters.");
@@ -74,35 +73,6 @@ function isAdmin(request) {
   return provided.length === expected.length && timingSafeEqual(provided, expected);
 }
 
-async function sendToDiscord(senderId, message) {
-  const safeMessage = message.replace(/@/g, "@\u200b").replace(/```/g, "\u0060\u200b\u0060\u200b\u0060");
-  const quotedMessage = safeMessage.split(/\r?\n/).map(line => `> ${line}`).join("\n");
-  const headers = {
-    Authorization: `Bot ${botToken}`,
-    "Content-Type": "application/json"
-  };
-  const channelResponse = await fetch("https://discord.com/api/v10/users/@me/channels", {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ recipient_id: notifyUserId })
-  });
-  if (!channelResponse.ok) {
-    console.error(`Discord could not open the owner's DM (HTTP ${channelResponse.status}).`);
-    throw new Error("Discord delivery failed");
-  }
-  const channel = await channelResponse.json();
-  const content = `* A message fell from the Surface.\n* Sender SOUL: \`${senderId}\`\n\n${quotedMessage}`;
-  const result = await fetch(`https://discord.com/api/v10/channels/${channel.id}/messages`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ content, allowed_mentions: { parse: [], users: [], roles: [] } })
-  });
-  if (!result.ok) {
-    console.error(`Discord delivery failed with status ${result.status}.`);
-    throw new Error("Discord delivery failed");
-  }
-}
-
 const server = createServer(async (request, response) => {
   const headers = corsHeaders();
   if (request.method === "OPTIONS") {
@@ -133,7 +103,7 @@ const server = createServer(async (request, response) => {
       recent.push(now);
       rateLimit.set(senderId, recent);
 
-      await sendToDiscord(senderId, message);
+      await sendUndertaleDm(senderId, message);
       return sendJson(response, 200, { ok: true }, headers);
     } catch (error) {
       if (error.status) return sendJson(response, error.status, { error: error.message }, headers);

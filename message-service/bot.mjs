@@ -9,6 +9,7 @@ import {
   SlashCommandBuilder
 } from "discord.js";
 import { blockedSenders, setSenderBlocked } from "./blocklist.mjs";
+import { sendUndertaleDm } from "./discord-delivery.mjs";
 
 const token = process.env.DISCORD_BOT_TOKEN;
 const applicationId = process.env.DISCORD_APPLICATION_ID;
@@ -40,7 +41,15 @@ const commands = [
       .setRequired(true)),
   new SlashCommandBuilder()
     .setName("help")
-    .setDescription("Show the bot's commands.")
+    .setDescription("Show the bot's commands."),
+  new SlashCommandBuilder()
+    .setName("test")
+    .setDescription("Send a sample textbox GIF to your DMs.")
+    .addStringOption(option => option
+      .setName("message")
+      .setDescription("The sample dialogue to render.")
+      .setMaxLength(1200)
+      .setRequired(true))
 ].map(command => command.toJSON());
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
@@ -70,9 +79,21 @@ client.on(Events.InteractionCreate, async interaction => {
 
   if (interaction.commandName === "help") {
     return interaction.reply({
-      content: "* `/block sender_id` — refuse messages from that sender.\n* `/unblock sender_id` — let them through again.\n* The sender ID is included with each website message.",
+      content: "* `/test message` — send a sample textbox GIF to your DMs (sender ID 0).\n* `/block sender_id` — refuse messages from that sender.\n* `/unblock sender_id` — let them through again.",
       flags: MessageFlags.Ephemeral
     });
+  }
+
+  if (interaction.commandName === "test") {
+    const message = interaction.options.getString("message", true).trim();
+    if (!message) return interaction.reply({ content: "* Put some dialogue in the textbox first.", flags: MessageFlags.Ephemeral });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    try {
+      await sendUndertaleDm("0", message);
+      return interaction.editReply("* The sample soul has been delivered to your DMs.");
+    } catch {
+      return interaction.editReply("* The test message couldn't reach your DMs. Check your bot setup and message service logs.");
+    }
   }
 
   const senderId = interaction.options.getString("sender_id", true).toLowerCase();
