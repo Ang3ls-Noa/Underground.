@@ -1,7 +1,10 @@
 import { createCanvas, GlobalFonts, loadImage } from "@napi-rs/canvas";
-import { applyPalette, GIFEncoder, quantize } from "gifenc";
+import * as gifencModule from "gifenc";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+const { applyPalette, GIFEncoder, quantize } = gifencModule.default ?? gifencModule;
+if (!applyPalette || !GIFEncoder || !quantize) throw new Error("The installed gifenc package has an unsupported export format.");
 
 const here = dirname(fileURLToPath(import.meta.url));
 const width = 800;
