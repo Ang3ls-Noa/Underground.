@@ -76,6 +76,9 @@ const actionButtons = [...document.querySelectorAll(".battle-action")];
 const fightAction = document.querySelector("#fight-action");
 const actAction = document.querySelector("#act-action");
 const skip = document.querySelector("#skip");
+const soundToggle = document.querySelector("#sound-toggle");
+const musicPlayer = document.querySelector("#music-player");
+const musicEmbed = document.querySelector("#music-embed");
 const timers = new Set();
 let introComplete = false;
 let currentMode = "actions";
@@ -283,7 +286,7 @@ function openMessagePage(entry) {
   contentView.scrollTop = 0;
   typedContent.replaceChildren();
   contentView.focus({ preventScroll: true });
-  typeText(typedContent, "Send an anonymous message!", 22, () => {
+  typeText(typedContent, "Leave me an anonymous message! Its cool!", 22, () => {
     const form = document.createElement("form");
     form.className = "message-form";
     const label = document.createElement("label");
@@ -505,6 +508,33 @@ returnHint.addEventListener("click", () => {
 });
 
 skip.addEventListener("click", jumpToMenu);
+
+const megalovaniaVideoId = "KK3KXAECte4";
+soundToggle.addEventListener("click", () => {
+  const playing = soundToggle.getAttribute("aria-pressed") === "true";
+  if (playing) {
+    musicEmbed.replaceChildren();
+    musicPlayer.hidden = true;
+    musicPlayer.setAttribute("aria-hidden", "true");
+    soundToggle.setAttribute("aria-pressed", "false");
+    soundToggle.textContent = "MUSIC: MEGALOVANIA OFF";
+    soundToggle.setAttribute("aria-label", "Play Megalovania by Toby Fox");
+    return;
+  }
+
+  const player = document.createElement("iframe");
+  player.title = "Megalovania by Toby Fox";
+  player.allow = "autoplay; encrypted-media; picture-in-picture";
+  player.referrerPolicy = "strict-origin-when-cross-origin";
+  player.src = `https://www.youtube-nocookie.com/embed/${megalovaniaVideoId}?autoplay=1&loop=1&playlist=${megalovaniaVideoId}&controls=1&playsinline=1`;
+  musicEmbed.replaceChildren(player);
+  musicPlayer.hidden = false;
+  musicPlayer.setAttribute("aria-hidden", "false");
+  soundToggle.setAttribute("aria-pressed", "true");
+  soundToggle.textContent = "MUSIC: MEGALOVANIA ON";
+  soundToggle.setAttribute("aria-label", "Stop Megalovania by Toby Fox");
+});
+
 function moveBattleSoulToPointer(x, y) {
   const bounds = arena.getBoundingClientRect();
   const screenBounds = screen.getBoundingClientRect();

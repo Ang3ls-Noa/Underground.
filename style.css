@@ -290,6 +290,23 @@ a, button, .section-option, .battle-action, .skip {
   cursor: url("undertale-cursor/Link%20Select.cur") 8 7, pointer;
 }
 .skip:hover, .skip:focus-visible { color: #fff; border-color: #fff; }
+.sound-toggle {
+  position: absolute;
+  z-index: 6;
+  top: 18px;
+  left: 18px;
+  padding: 10px 12px;
+  background: #000;
+  border: 1px solid #656565;
+  color: #929292;
+  font: 9px var(--pixel-font);
+  cursor: pointer;
+}
+.sound-toggle:hover, .sound-toggle:focus-visible, .sound-toggle[aria-pressed="true"] { color: var(--yellow); border-color: var(--yellow); outline: none; }
+.music-player { position: absolute; z-index: 8; top: 56px; left: 18px; width: min(360px, calc(100vw - 36px)); padding: 6px; border: 2px solid var(--white); background: #000; }
+.music-embed { width: 100%; aspect-ratio: 16 / 9; background: #000; }
+.music-player iframe { display: block; width: 100%; height: 100%; border: 0; }
+.music-credit { display: block; margin-top: 8px; color: var(--yellow); text-align: center; font: 7px/1.8 var(--pixel-font); }
 .battle-screen.shaking { animation: shake .45s steps(2, end); }
 
 @keyframes scene-in { to { opacity: 1; } }
@@ -345,6 +362,9 @@ a, button, .section-option, .battle-action, .skip {
   .battle-actions { gap: 6px; }
   .battle-action { padding: 0; }
   .soul { width: 22px; }
+  .sound-toggle { top: 14px; left: 10px; padding: 8px; font-size: 6px; }
+  .music-player { top: 46px; left: 10px; width: calc(100vw - 20px); }
+  .music-credit { font-size: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

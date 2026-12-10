@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#000000" />
     <meta name="description" content="How was the fall?" />
     <title>Welcome to the Underground</title>
+    <link rel="icon" type="image/png" href="assets/buttons/red-heart.png" sizes="16x16" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
@@ -56,6 +57,11 @@
               <img class="action-sprite" src="assets/buttons/mercy-orange.png" alt="" /><img class="action-heart" src="assets/buttons/red-heart.png" alt="" aria-hidden="true" />
             </button>
           </div>
+        </div>
+        <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false" aria-label="Play Megalovania by Toby Fox">MUSIC: MEGALOVANIA OFF</button>
+        <div class="music-player" id="music-player" aria-hidden="true" hidden>
+          <div class="music-embed" id="music-embed"></div>
+          <a class="music-credit" href="https://www.youtube.com/watch?v=KK3KXAECte4" target="_blank" rel="noopener noreferrer">OPEN OFFICIAL TRACK ON YOUTUBE</a>
         </div>
         <button class="skip" id="skip" type="button">SKIP</button>
       </section>
