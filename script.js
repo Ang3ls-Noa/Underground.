@@ -508,30 +508,28 @@ returnHint.addEventListener("click", () => {
 
 skip.addEventListener("click", jumpToMenu);
 
-const megalovaniaVideoId = "KK3KXAECte4";
-soundToggle.addEventListener("click", () => {
+soundToggle.addEventListener("click", async () => {
   const playing = soundToggle.getAttribute("aria-pressed") === "true";
   if (playing) {
-    musicEmbed.replaceChildren();
-    musicPlayer.hidden = true;
-    musicPlayer.setAttribute("aria-hidden", "true");
+    backgroundMusic.pause();
+    backgroundMusic.currentTime = 0;
     soundToggle.setAttribute("aria-pressed", "false");
     soundToggle.textContent = "MUSIC: MEGALOVANIA OFF";
     soundToggle.setAttribute("aria-label", "Play Megalovania by Toby Fox");
     return;
   }
 
-  const player = document.createElement("iframe");
-  player.title = "Megalovania by Toby Fox";
-  player.allow = "autoplay; encrypted-media; picture-in-picture";
-  player.referrerPolicy = "strict-origin-when-cross-origin";
-  player.src = `https://www.youtube-nocookie.com/embed/${megalovaniaVideoId}?autoplay=1&loop=1&playlist=${megalovaniaVideoId}&controls=1&playsinline=1`;
-  musicEmbed.replaceChildren(player);
-  musicPlayer.hidden = false;
-  musicPlayer.setAttribute("aria-hidden", "false");
-  soundToggle.setAttribute("aria-pressed", "true");
-  soundToggle.textContent = "MUSIC: MEGALOVANIA ON";
-  soundToggle.setAttribute("aria-label", "Stop Megalovania by Toby Fox");
+  try {
+    await backgroundMusic.play();
+    soundToggle.setAttribute("aria-pressed", "true");
+    soundToggle.textContent = "MUSIC: MEGALOVANIA ON";
+    soundToggle.setAttribute("aria-label", "Stop Megalovania by Toby Fox");
+  } catch (error) {
+    console.error("Could not start Megalovania:", error);
+    soundToggle.setAttribute("aria-pressed", "false");
+    soundToggle.textContent = "MUSIC: UNAVAILABLE";
+    soundToggle.setAttribute("aria-label", "Megalovania could not be played");
+  }
 });
 
 function moveBattleSoulToPointer(x, y) {
