@@ -1,0 +1,351 @@
+:root {
+  color-scheme: dark;
+  --white: #f7f7f7;
+  --orange: #ff9b42;
+  --yellow: #ffe600;
+  --red: #ff2637;
+  --pixel-font: "Press Start 2P", "Courier New", monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { width: 100%; min-height: 100%; margin: 0; background: #000; }
+body {
+  color: var(--white);
+  font-family: var(--pixel-font);
+  overflow: hidden;
+  -webkit-font-smoothing: none;
+  cursor: url("undertale-cursor/Normal%20Select.cur") 2 8, auto;
+}
+button { font: inherit; }
+input, textarea, [contenteditable="true"], .content-view, .typed-content {
+  cursor: url("undertale-cursor/Text%20Select.cur") 14 12, text;
+}
+a, button, .section-option, .battle-action, .skip {
+  cursor: url("undertale-cursor/Link%20Select.cur") 8 7, pointer;
+}
+[hidden] { display: none !important; }
+
+.battle-screen {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  background: #000;
+}
+.encounter {
+  /* Adjust these to move the cyan glow over Sans's eye. */
+  --blue-eye-x: 85px;
+  --blue-eye-y: 12px;
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  width: min(560px, 88vw);
+  height: 245px;
+  transform: translateX(-16%);
+  opacity: 0;
+  animation: scene-in 1.2s ease-out .5s forwards;
+}
+.sans {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 174px;
+  height: auto;
+  image-rendering: pixelated;
+  transition: opacity .12s steps(1, end);
+}
+.sans-blue {
+  opacity: 0;
+  transform: scaleY(.9);
+  transform-origin: top center;
+}
+.encounter.blue-on .sans-normal { opacity: 0; }
+.encounter.blue-on .sans-blue { opacity: 1; }
+.eye-glow {
+  position: absolute;
+  z-index: 1;
+  left: var(--blue-eye-x);
+  top: var(--blue-eye-y);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 245, 255, .7) 0, rgba(0, 224, 255, .3) 32%, rgba(0, 200, 255, 0) 72%);
+  opacity: 0;
+  pointer-events: none;
+}
+.encounter.blue-on .eye-glow { opacity: 1; animation: blue-glow 1s ease-in-out 2; }
+.speech {
+  position: absolute;
+  left: 190px;
+  top: 25px;
+  width: 350px;
+  min-height: 148px;
+  padding: 20px 20px 24px;
+  display: flex;
+  align-items: flex-start;
+  color: #080808;
+  background: var(--white);
+  border-radius: 23px;
+  opacity: 0;
+  transform: scale(.97);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.speech::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 42px;
+  width: 0;
+  height: 0;
+  border-top: 13px solid transparent;
+  border-bottom: 13px solid transparent;
+  border-right: 27px solid var(--white);
+}
+.speech.visible { opacity: 1; transform: scale(1); }
+.speech p {
+  width: 100%;
+  margin: 0;
+  font-size: clamp(11px, 1.35vw, 15px);
+  letter-spacing: .045em;
+  line-height: 2.05;
+  overflow-wrap: break-word;
+}
+
+.arena {
+  --battle-box-size: 240px;
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 42%;
+  width: var(--battle-box-size);
+  height: var(--battle-box-size);
+  transform: translateX(-50%);
+  border: 7px solid var(--white);
+  opacity: 0;
+  overflow: hidden;
+  transition: top .55s ease, width 1.05s cubic-bezier(.2,.7,.25,1), height 1.05s cubic-bezier(.2,.7,.25,1), opacity .35s ease;
+}
+.arena.visible { opacity: 1; }
+.arena.wide {
+  width: min(900px, calc(100vw - 48px));
+  height: 185px;
+}
+.section-list {
+  position: absolute;
+  inset: 0;
+  padding: 38px 48px 20px 68px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  column-gap: 40px;
+  row-gap: 14px;
+  align-items: center;
+}
+.directory-view { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease; }
+.arena.options-open .directory-view { opacity: 1; }
+.content-view {
+  position: absolute;
+  inset: 0;
+  padding: 26px 34px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--orange) #000;
+  scrollbar-width: thin;
+}
+.content-title { margin: 0 0 18px; color: var(--white); font: 18px/1.55 var(--pixel-font); }
+.typed-content {
+  color: var(--white);
+  font: 13px/2 var(--pixel-font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.typed-content a { color: var(--yellow); text-decoration: underline; text-underline-offset: 4px; }
+.message-form { display: grid; gap: 14px; margin-top: 10px; }
+.message-form label { color: var(--yellow); font: 10px/1.8 var(--pixel-font); }
+.message-form textarea {
+  width: 100%;
+  min-height: 150px;
+  resize: vertical;
+  padding: 14px;
+  border: 3px solid var(--white);
+  border-radius: 0;
+  background: #000;
+  color: var(--white);
+  font: 11px/1.9 var(--pixel-font);
+}
+.message-form textarea:focus-visible { border-color: var(--yellow); outline: none; }
+.message-form textarea::placeholder { color: #777; }
+.message-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; }
+.message-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.message-send { padding: 9px 13px; border: 2px solid var(--orange); background: #000; color: var(--orange); font: 9px var(--pixel-font); }
+.message-send:hover, .message-send:focus-visible { border-color: var(--yellow); color: var(--yellow); outline: none; }
+.message-send:disabled { opacity: .55; }
+.message-count, .message-status { color: #aaa; font: 8px/1.8 var(--pixel-font); }
+.message-status { min-height: 1.8em; margin: 0; }
+.escape-hint { position: sticky; bottom: -18px; margin: 28px 0 0; padding: 12px 0 0; color: #888; background: linear-gradient(transparent, #000 45%); text-align: right; font: 8px/1.5 var(--pixel-font); }
+.arena.message-mode .content-view { display: grid; place-content: center; padding: 24px; overflow: hidden; }
+.arena.message-mode .content-title, .arena.message-mode .escape-hint { display: none; }
+.arena.message-mode .typed-content { text-align: center; white-space: normal; }
+.arena.content-mode { top: 24%; width: min(1000px, calc(100vw - 48px)); height: min(68svh, calc(100svh - 250px)); max-height: calc(100svh - 250px); min-height: 260px; }
+.battle-screen.reader-mode .encounter { top: 2.5%; left: 50%; width: min(800px, 94vw); height: 115px; transform: translateX(-50%); }
+.battle-screen.reader-mode .sans { width: 86px; }
+.battle-screen.reader-mode .sans-blue { width: 86px; }
+.battle-screen.reader-mode .speech, .battle-screen.reader-mode .eye-glow { display: none; }
+.battle-screen.reader-mode .battle-ui { opacity: 0; pointer-events: none; }
+.section-option {
+  position: relative;
+  min-width: 0;
+  padding: 10px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--white);
+  text-align: left;
+  font: 14px/1.7 var(--pixel-font);
+  cursor: url("undertale-cursor/Link%20Select.cur") 8 7, pointer;
+}
+.section-option.selected, .section-option:hover, .section-option:focus-visible { color: var(--yellow); outline: none; }
+.option-heart {
+  position: absolute;
+  left: -34px;
+  top: 50%;
+  width: 20px;
+  height: auto;
+  image-rendering: pixelated;
+  transform: translateY(-50%);
+  visibility: hidden;
+}
+.section-option.selected .option-heart { visibility: visible; }
+
+.soul {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 54%;
+  width: 25px;
+  height: auto;
+  image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  visibility: hidden;
+}
+.soul.visible { opacity: 1; visibility: visible; }
+.battle-ui {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 24px;
+  width: min(900px, calc(100vw - 48px));
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+.battle-ui.visible { opacity: 1; }
+.stats {
+  min-height: 34px;
+  display: grid;
+  grid-template-columns: auto auto auto minmax(80px, 168px) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(7px, 2vw, 30px);
+  margin: 0 0 15px;
+  font-size: clamp(9px, 1.5vw, 17px);
+  white-space: nowrap;
+}
+.hp-label { color: #fff; }
+.hp-track { height: 23px; background: #8b5822; border: 2px solid #e2a843; }
+.hp-track span { display: block; width: 100%; height: 100%; background: var(--yellow); }
+.battle-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 5vw, 63px); }
+.battle-action {
+  min-width: 0;
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: url("undertale-cursor/Link%20Select.cur") 8 7, pointer;
+}
+.action-sprite { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.action-heart {
+  position: absolute;
+  left: 14%;
+  top: 50%;
+  width: 13%;
+  height: auto;
+  image-rendering: pixelated;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity .12s steps(1, end);
+}
+.battle-action.selected .action-heart { opacity: 1; }
+.skip {
+  position: absolute;
+  z-index: 5;
+  top: 18px;
+  right: 18px;
+  padding: 10px 12px;
+  background: #000;
+  border: 1px solid #656565;
+  color: #929292;
+  font: 9px var(--pixel-font);
+  cursor: url("undertale-cursor/Link%20Select.cur") 8 7, pointer;
+}
+.skip:hover, .skip:focus-visible { color: #fff; border-color: #fff; }
+.battle-screen.shaking { animation: shake .45s steps(2, end); }
+
+@keyframes scene-in { to { opacity: 1; } }
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-7px, 3px); }
+  40% { transform: translate(6px, -4px); }
+  60% { transform: translate(-5px, -2px); }
+  80% { transform: translate(6px, 3px); }
+}
+@keyframes blue-glow {
+  0%, 100% { opacity: .55; transform: scale(.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@media (max-width: 640px) {
+  .battle-screen { min-height: 520px; }
+  /* Mobile eye-glow position, relative to the smaller Sans sprite. */
+  .encounter { --blue-eye-x: 74px; --blue-eye-y: 25px; top: 5%; left: 50%; transform: translateX(-50%); width: min(470px, 94vw); }
+  .sans { width: 112px; top: 20px; }
+  .sans-blue { width: 112px; }
+  .eye-glow { left: 74px; top: 25px; width: 36px; height: 36px; }
+  .speech { left: 126px; top: 37px; width: calc(100% - 134px); min-height: 140px; border-radius: 19px; padding: 16px 14px 24px; }
+  .speech::before { left: -17px; border-top-width: 9px; border-bottom-width: 9px; border-right-width: 19px; }
+  .speech p { font-size: 9px; line-height: 2.1; }
+  .arena { --battle-box-size: 220px; top: 41%; border-width: 5px; }
+  .arena.wide { width: calc(100vw - 28px); height: 175px; }
+  .section-list { padding: 34px 12px 10px 42px; column-gap: 6px; row-gap: 6px; }
+  .section-option { font-size: 8px; line-height: 1.8; }
+  .content-view { padding: 27px 16px 20px; }
+  .content-title { font-size: 11px; margin-bottom: 13px; }
+  .typed-content { font-size: 8px; line-height: 2.1; }
+  .message-form { gap: 10px; }
+  .message-form label { font-size: 7px; }
+  .message-form textarea { min-height: 130px; padding: 10px; font-size: 7px; }
+  .message-send { padding: 9px; font-size: 7px; }
+  .message-count, .message-status { font-size: 6px; }
+  .escape-hint {
+    min-height: 44px;
+    padding: 18px 6px 6px;
+    cursor: url("undertale-cursor/Link%20Select.cur") 8 7, pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .escape-hint:hover, .escape-hint:focus-visible { color: var(--yellow); }
+  .arena.content-mode { top: 24%; width: calc(100vw - 28px); height: min(68svh, calc(100svh - 230px)); min-height: 230px; max-height: calc(100svh - 230px); }
+  .battle-screen.reader-mode .encounter { top: 1.5%; }
+  .battle-screen.reader-mode .sans, .battle-screen.reader-mode .sans-blue { width: 72px; }
+  .option-heart { left: -25px; width: 16px; }
+  .battle-ui { bottom: 18px; width: calc(100vw - 28px); }
+  .stats { grid-template-columns: auto auto auto minmax(45px, 1fr) auto; gap: 6px; margin-bottom: 10px; font-size: 7px; }
+  .hp-track { height: 15px; }
+  .battle-actions { gap: 6px; }
+  .battle-action { padding: 0; }
+  .soul { width: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

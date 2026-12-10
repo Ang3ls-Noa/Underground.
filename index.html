@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="How was the fall?" />
+    <title>Welcome to the Underground</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="message-config.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <section class="battle-screen" id="battle-screen" aria-label="Sans encounter">
+        <div class="encounter" id="encounter">
+          <img class="sans sans-normal" src="sans-reference.png" alt="Sans" />
+          <img class="sans sans-blue" src="sans-blue-eye.png" alt="" aria-hidden="true" />
+          <span class="eye-glow" aria-hidden="true"></span>
+          <div class="speech" id="speech" aria-live="polite"><p id="quote"></p></div>
+        </div>
+
+        <div class="arena" id="arena" aria-label="Battle text box">
+          <div class="directory-view" id="directory-view" hidden>
+            <nav class="section-list" id="section-list" aria-label="ACT directories"></nav>
+          </div>
+          <div class="content-view" id="content-view" tabindex="0" hidden>
+            <h1 class="content-title" id="content-title"></h1>
+            <article class="typed-content" id="typed-content" aria-live="polite"></article>
+            <p class="escape-hint" id="return-hint">ESC TO RETURN</p>
+          </div>
+        </div>
+        <img class="soul" id="soul" src="assets/buttons/red-heart.png" alt="" aria-hidden="true" />
+
+        <div class="battle-ui" id="battle-ui">
+          <div class="stats">
+            <span>PLAYER</span><span>LV 19</span><span class="hp-label">HP</span>
+            <span class="hp-track"><span></span></span><span>92 / 92</span>
+          </div>
+          <div class="battle-actions" role="group" aria-label="Battle menu">
+            <button class="battle-action" id="fight-action" type="button" aria-label="Fight" aria-pressed="false" data-action="fight" data-idle="assets/buttons/fight-orange.png" data-selected="assets/buttons/fight-yellow.png">
+              <img class="action-sprite" src="assets/buttons/fight-orange.png" alt="" />
+              <img class="action-heart" src="assets/buttons/red-heart.png" alt="" aria-hidden="true" />
+            </button>
+            <button class="battle-action" id="act-action" type="button" aria-label="Act" aria-pressed="false" data-action="act" data-idle="assets/buttons/act-orange.png" data-selected="assets/buttons/act-yellow.png">
+              <img class="action-sprite" src="assets/buttons/act-orange.png" alt="" />
+              <img class="action-heart" src="assets/buttons/red-heart.png" alt="" aria-hidden="true" />
+            </button>
+            <button class="battle-action" type="button" aria-label="Item" aria-pressed="false" data-action="item" data-idle="assets/buttons/item-orange.png" data-selected="assets/buttons/item-yellow.png">
+              <img class="action-sprite" src="assets/buttons/item-orange.png" alt="" /><img class="action-heart" src="assets/buttons/red-heart.png" alt="" aria-hidden="true" />
+            </button>
+            <button class="battle-action" type="button" aria-label="Mercy" aria-pressed="false" data-action="mercy" data-idle="assets/buttons/mercy-orange.png" data-selected="assets/buttons/mercy-yellow.png">
+              <img class="action-sprite" src="assets/buttons/mercy-orange.png" alt="" /><img class="action-heart" src="assets/buttons/red-heart.png" alt="" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <button class="skip" id="skip" type="button">SKIP</button>
+      </section>
+    </main>
+  </body>
+</html>
