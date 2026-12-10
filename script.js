@@ -283,7 +283,7 @@ function openMessagePage(entry) {
   contentView.scrollTop = 0;
   typedContent.replaceChildren();
   contentView.focus({ preventScroll: true });
-  typeText(typedContent, "Leave me a message. It goes to my Discord DMs.\nA hashed network ID helps limit spam. Please be kind.", 22, () => {
+  typeText(typedContent, "Send an anonymous message!", 22, () => {
     const form = document.createElement("form");
     form.className = "message-form";
     const label = document.createElement("label");
