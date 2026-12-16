@@ -12,7 +12,14 @@ export async function sendUndertaleDm(senderId, message) {
     body: JSON.stringify({ recipient_id: ownerId })
   });
   if (!channelResponse.ok) {
-    console.error(`Discord could not open the owner's DM (HTTP ${channelResponse.status}).`);
+    const details = await channelResponse.json().catch(() => ({}));
+    console.error("Discord could not open the owner's DM:", JSON.stringify({
+      status: channelResponse.status,
+      code: details.code,
+      message: details.message,
+      retry_after: details.retry_after,
+      global: details.global
+    }));
     throw new Error("Discord delivery failed");
   }
   const channel = await channelResponse.json();
@@ -30,7 +37,14 @@ export async function sendUndertaleDm(senderId, message) {
     body: form
   });
   if (!result.ok) {
-    console.error(`Discord delivery failed with status ${result.status}.`);
+    const details = await result.json().catch(() => ({}));
+    console.error("Discord message delivery failed:", JSON.stringify({
+      status: result.status,
+      code: details.code,
+      message: details.message,
+      retry_after: details.retry_after,
+      global: details.global
+    }));
     throw new Error("Discord delivery failed");
   }
 }
